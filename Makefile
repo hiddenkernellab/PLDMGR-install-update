@@ -8,7 +8,7 @@ TARGET := $(SDK)/target
 # IMPORTANT:
 # Payload Manager hides files whose name starts with "pldmgr"
 # or contains "payload-manager" from the launch dashboard.
-# Keep the visible app name in main.c as "PLDMGR Install & Update",
+# Keep the visible app name in main.c as "Actualizador Manager",
 # but use a neutral ELF filename so it remains launchable.
 ELF := HK-PLDMGR-Install-Update.elf
 CA_HEADER := assets_cacert_pem.h
