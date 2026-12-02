@@ -1,20 +1,15 @@
-# HiddenKernel Manager Updater — v0.3.1-beta
+# HiddenKernel Manager Updater — v0.3.1-beta (experimental)
 
-Native PS5 ELF: **HK-Manager-Updater.elf**. The filename and catalog ID
-`hkl-manager-updater` deliberately avoid Payload Manager's reserved names
-(`pldmgr*` and `*payload-manager*`), which can hide an entry from its dashboard.
+## Recommended update method
 
-## Behavior
-1. Requests `POST http://127.0.0.1:8084/api/v1/launch?id=nanodns` through the running Payload Manager API.
-2. If the API does not launch installed nanoDNS successfully, stops without modifying Manager.
-3. Fetches the latest stable official itsPLK Payload Manager release, validates its GitHub asset digest and ELF SHA-256, preserves autoload configuration and backs up the old ELF before replacing it.
+Use Payload Manager's own supported self-update mechanism from its official repository. The official client restricts self-updates from custom repositories, uploads and USB. See the [official repository guide](https://github.com/itsPLK/ps5-payload-manager/blob/v0.6.5/CUSTOM_REPOSITORIES.md#L148-L158) and [official releases](https://github.com/itsPLK/ps5-payload-manager/releases).
 
-**Limitations:** Requires Payload Manager already running with its local API enabled,
-and nanoDNS installed in that Manager. Launching twice can start two nanoDNS
-instances. This is a beta not tested on physical PS5. Do not autoload this updater.
+DNS management is independent of updating Payload Manager. No particular DNS service is required by the official update method; a working network connection and DNS resolution are required. HiddenKernel already lists nanoDNS separately. There is no need to have the updater launch nanoDNS automatically.
 
-## Publication
-The workflow compiles using the official v0.6.5 SDK and automatically creates
-a prerelease `v0.3.1-beta` with the ELF and SHA-256 when the build succeeds.
-HiddenKernel's `actualizador.py` imports the asset only after downloading
-and verifying its SHA-256; it replaces the old catalog entry at that time.
+## Existing experimental release
+
+The published v0.3.1-beta is an unvalidated prerelease, not a recommended replacement for the official update method. Its original binary, tag and checksum remain unchanged. It has not been tested on a physical PS5. Do not autoload it.
+
+The `dns-separation-review` branch contains an unpublished source-only experiment. It is not a new binary release, is not distributed in the HiddenKernel catalog, and has not been compiled or validated on a console.
+
+The existing catalog entry is not automatically replaced by this prerelease. No attempt is made to bypass the client's reserved-name or self-update restrictions.
