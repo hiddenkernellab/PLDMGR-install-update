@@ -10,6 +10,6 @@ DNS management is independent of updating Payload Manager. No particular DNS ser
 
 The published v0.3.1-beta is an unvalidated prerelease, not a recommended replacement for the official update method. Its original binary, tag and checksum remain unchanged. It has not been tested on a physical PS5. Do not autoload it.
 
-The `dns-separation-review` branch contains an unpublished source-only experiment. It is not a new binary release, is not distributed in the HiddenKernel catalog, and has not been compiled or validated on a console.
+The main development source (v0.3.2-dev) no longer launches nanoDNS or uses the local manager API to start DNS. Ordinary DNS resolution and HTTPS checks remain required. This source change is not a new published binary release, is not distributed in the HiddenKernel catalog, and has not been validated on a console. The existing immutable v0.3.1-beta release is unchanged.
 
 The existing catalog entry is not automatically replaced by this prerelease. No attempt is made to bypass the client's reserved-name or self-update restrictions.
