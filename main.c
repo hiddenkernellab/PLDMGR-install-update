@@ -1,6 +1,6 @@
-/* HiddenKernel Actualizador Manager v0.3.1-beta.
+/* HiddenKernel Actualizador Manager v0.3.2-dev.
  * Official itsPLK release, asset digest, bounded downloads, preserved autoload.
- * Manual invocation only. Starts installed nanoDNS through local API before manager update.
+ * Manual invocation only. DNS is configured separately.
  */
 #define _POSIX_C_SOURCE 200809L
 #include <curl/curl.h>
@@ -20,7 +20,7 @@
 #ifndef AUTOLOADER_DIR
 #define AUTOLOADER_DIR "/data/ps5_autoloader"
 #endif
-#define APP "Actualizador Manager 0.3.1-beta"
+#define APP "Actualizador Manager 0.3.2-dev"
 #define RELEASE_API "https://api.github.com/repos/itsPLK/ps5-payload-manager/releases/latest"
 #define RELEASE_PREFIX "https://github.com/itsPLK/ps5-payload-manager/releases/download/"
 #define ELF AUTOLOADER_DIR "/pldmgr.elf"
@@ -91,7 +91,7 @@ static size_t receive(void *p,size_t s,size_t n,void *ctx) {
 static int download(const char *url,buffer *b) {
     CURL *c=curl_easy_init(); if(!c)return -1; char err[CURL_ERROR_SIZE]={0}; long http=0;
     struct curl_blob ca={(void *)hk_cacert_pem,hk_cacert_pem_len,CURL_BLOB_COPY};
-    curl_easy_setopt(c,CURLOPT_URL,url);curl_easy_setopt(c,CURLOPT_USERAGENT,"HiddenKernel-PLDMGR/0.3.1-beta");
+    curl_easy_setopt(c,CURLOPT_URL,url);curl_easy_setopt(c,CURLOPT_USERAGENT,"HiddenKernel-PLDMGR/0.3.2-dev");
     curl_easy_setopt(c,CURLOPT_FOLLOWLOCATION,1L);curl_easy_setopt(c,CURLOPT_MAXREDIRS,5L);
 #if LIBCURL_VERSION_NUM >= 0x075500
     curl_easy_setopt(c,CURLOPT_PROTOCOLS_STR,"https");curl_easy_setopt(c,CURLOPT_REDIR_PROTOCOLS_STR,"https");
@@ -154,33 +154,6 @@ static int ensure_autoload(const buffer *old,int missing) {
     if(old->len)memcpy(out,old->data,old->len);
     memcpy(out+old->len,suffix,n);int rc=write_atomic(AUTOLOAD,out,old->len+n,0644);free(out);return rc;
 }
-/* Start installed nanoDNS through the official local Payload Manager API.
- * Fail closed: never update the manager unless nanoDNS launch succeeds.
- * Note: API launch is not idempotent; manually invoking twice can start two copies.
- */
-static int start_nanodns(void) {
-    CURL *c=curl_easy_init(); if(!c)return -1;
-    buffer response={.limit=8192};
-    struct curl_slist *headers=curl_slist_append(NULL,"X-PLDMGR-Request: 1");
-    curl_easy_setopt(c,CURLOPT_URL,"http://127.0.0.1:8084/api/v1/launch?id=nanodns");
-    curl_easy_setopt(c,CURLOPT_POST,1L);
-    curl_easy_setopt(c,CURLOPT_POSTFIELDS,"");
-    curl_easy_setopt(c,CURLOPT_HTTPHEADER,headers);
-    curl_easy_setopt(c,CURLOPT_WRITEFUNCTION,receive);
-    curl_easy_setopt(c,CURLOPT_WRITEDATA,&response);
-    curl_easy_setopt(c,CURLOPT_CONNECTTIMEOUT,3L);
-    curl_easy_setopt(c,CURLOPT_TIMEOUT,20L);
-    curl_easy_setopt(c,CURLOPT_NOPROXY,"*");
-    long http=0;
-    CURLcode rc=curl_easy_perform(c);
-    curl_easy_getinfo(c,CURLINFO_RESPONSE_CODE,&http);
-    curl_slist_free_all(headers);
-    curl_easy_cleanup(c);
-    int ok=rc==CURLE_OK&&http==200&&response.data&&strstr((char *)response.data,"\"ok\":true");
-    if(!ok)notify("%s: nanoDNS no iniciado (API/instalacion, HTTP %ld). No se actualiza Manager.",APP,http);
-    free(response.data);
-    return ok?0:-1;
-}
 int main(void) {
     int rc=1,fd=-1,curl_ready=0;char tag[128],url[1024],sha[65];
     buffer json={.limit=MAX_JSON},local={.limit=MAX_ELF},fresh={.limit=MAX_ELF},auto_old={.limit=MAX_AUTOLOAD},auto_now={.limit=MAX_AUTOLOAD};
@@ -192,7 +165,6 @@ int main(void) {
     int lm=read_local(ELF,&local);if(lm<0){notify("%s: ELF local no legible; sin cambios.",APP);goto done;}
     if(curl_global_init(CURL_GLOBAL_DEFAULT)!=CURLE_OK)goto done;
     curl_ready=1;
-    if(start_nanodns())goto done;
     if(download(RELEASE_API,&json))goto done;
     if(select_release((const char *)json.data,json.len,tag,url,sha)){notify("%s: release oficial ambigua o sin SHA-256; sin cambios.",APP);goto done;}
     int need=lm==1||!valid_elf(&local,sha);
