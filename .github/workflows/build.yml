@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       publish_beta:
-        description: 'Publicar v0.2.0-beta tras probar el artefacto en PS5'
+        description: 'Publicar v0.3.0-beta tras probar el artefacto en PS5'
         type: boolean
         default: false
   push:
@@ -60,4 +60,4 @@ jobs:
           TARGET: ${{ github.sha }}
         run: |
           sha256sum -c HK-PLDMGR-Install-Update.elf.sha256
-          gh release create v0.2.0-beta --target "$TARGET" --prerelease --title 'PLDMGR Install & Update v0.2.0-beta' --notes 'Beta: conserva autoload.txt, valida SHA-256 del activo oficial de itsPLK, conserva copia anterior y diagnostica errores de red. No autocargar. Validar en PS5 antes de uso habitual.' HK-PLDMGR-Install-Update.elf HK-PLDMGR-Install-Update.elf.sha256
+          gh release create v0.3.0-beta --target "$TARGET" --prerelease --title 'Actualizador Manager v0.3.0-beta' --notes 'Beta: inicia nanoDNS instalado mediante API local antes de actualizar Manager; aborta si falla. Conserva autoload.txt, valida SHA-256 y respalda ELF. No autocargar. Validar en PS5 antes de publicar.' HK-PLDMGR-Install-Update.elf HK-PLDMGR-Install-Update.elf.sha256
