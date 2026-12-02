@@ -1,63 +1,54 @@
-name: Build PLDMGR Install Update
+name: Build and publish HiddenKernel Manager Updater
 
 on:
-  workflow_dispatch:
-    inputs:
-      publish_beta:
-        description: 'Publicar v0.3.0-beta tras probar el artefacto en PS5'
-        type: boolean
-        default: false
   push:
+    branches: [main]
     paths:
       - 'main.c'
       - 'Makefile'
       - 'tools/gen_asset.py'
       - '.github/workflows/build.yml'
+  workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
-  group: hkl-pldmgr-build
+  group: hkl-manager-updater-release
   cancel-in-progress: false
 
 jobs:
-  build:
+  build-and-release:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - name: Prepare PS5 SDK build image
+      - name: Prepare official PS5 SDK
         run: |
-          git clone --depth 1 https://github.com/itsPLK/ps5-payload-manager.git /tmp/pldmgr
+          git clone --depth 1 --branch v0.6.5 https://github.com/itsPLK/ps5-payload-manager.git /tmp/pldmgr
           docker build -t hiddenkernel-ps5-sdk -f /tmp/pldmgr/Dockerfile.sdk /tmp/pldmgr
-      - name: Build ELF
+      - name: Compile and validate ELF
         run: |
           docker run --rm -v "${{ github.workspace }}:/src" -w /src hiddenkernel-ps5-sdk make clean all
-          sha256sum HK-PLDMGR-Install-Update.elf > HK-PLDMGR-Install-Update.elf.sha256
-      - name: Upload ELF
+          file HK-Manager-Updater.elf | grep -q 'ELF 64-bit.*x86-64'
+          readelf -h HK-Manager-Updater.elf
+          sha256sum HK-Manager-Updater.elf > HK-Manager-Updater.elf.sha256
+          sha256sum -c HK-Manager-Updater.elf.sha256
+      - name: Upload compiled ELF artifact
         uses: actions/upload-artifact@v4
         with:
-          name: HK-PLDMGR-Install-Update
+          name: HK-Manager-Updater
           path: |
-            HK-PLDMGR-Install-Update.elf
-            HK-PLDMGR-Install-Update.elf.sha256
+            HK-Manager-Updater.elf
+            HK-Manager-Updater.elf.sha256
           if-no-files-found: error
-  publish:
-    if: github.event_name == 'workflow_dispatch' && inputs.publish_beta && github.ref == 'refs/heads/main'
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: HK-PLDMGR-Install-Update
-      - name: Publish beta without replacing existing releases
+      - name: Publish beta release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          TARGET: ${{ github.sha }}
         run: |
-          sha256sum -c HK-PLDMGR-Install-Update.elf.sha256
-          gh release create v0.3.0-beta --target "$TARGET" --prerelease --title 'Actualizador Manager v0.3.0-beta' --notes 'Beta: inicia nanoDNS instalado mediante API local antes de actualizar Manager; aborta si falla. Conserva autoload.txt, valida SHA-256 y respalda ELF. No autocargar. Validar en PS5 antes de publicar.' HK-PLDMGR-Install-Update.elf HK-PLDMGR-Install-Update.elf.sha256
+          if gh release view v0.3.1-beta >/dev/null 2>&1; then
+            echo "Release already exists: refusing to replace immutable beta."
+            exit 0
+          fi
+          gh release create v0.3.1-beta --target "${{ github.sha }}" --prerelease --title 'HiddenKernel Manager Updater v0.3.1-beta' --notes 'Experimental native PS5 updater. First requests nanoDNS launch through local Payload Manager API; then verifies official Manager ELF and safely updates autoloader. Requires installed nanoDNS and running API. Not physically validated; do not autoload.' HK-Manager-Updater.elf HK-Manager-Updater.elf.sha256
