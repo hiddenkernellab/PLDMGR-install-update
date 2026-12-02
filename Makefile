@@ -10,7 +10,7 @@ TARGET := $(SDK)/target
 # or contains "payload-manager" from the launch dashboard.
 # Keep the visible app name in main.c as "Actualizador Manager",
 # but use a neutral ELF filename so it remains launchable.
-ELF := HK-PLDMGR-Install-Update.elf
+ELF := HK-Manager-Updater.elf
 CA_HEADER := assets_cacert_pem.h
 
 INCLUDES := -I. -I$(TARGET)/include
