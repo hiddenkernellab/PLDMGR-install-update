@@ -47,8 +47,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          if gh release view v0.3.1-beta >/dev/null 2>&1; then
-            echo "Release already exists: refusing to replace immutable beta."
+          VERSION="$(awk '/^#define UPDATER_VERSION / { gsub(/\"/, "", $3); print $3 }' main.c)"
+          if ! printf '%s\n' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+-beta$'; then
+            echo "Invalid UPDATER_VERSION: $VERSION" >&2
+            exit 1
+          fi
+          TAG="v$VERSION"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release already exists: refusing to replace immutable beta $TAG."
             exit 0
           fi
-          gh release create v0.3.1-beta --target "${{ github.sha }}" --prerelease --title 'HiddenKernel Manager Updater v0.3.1-beta' --notes 'Experimental native PS5 updater. First requests nanoDNS launch through local Payload Manager API; then verifies official Manager ELF and safely updates autoloader. Requires installed nanoDNS and running API. Not physically validated; do not autoload.' HK-Manager-Updater.elf HK-Manager-Updater.elf.sha256
+          gh release create "$TAG" --target "${{ github.sha }}" --prerelease --title "HiddenKernel Manager Updater $TAG" --notes 'Experimental native PS5 utility. Downloads the latest stable official Manager release, validates its GitHub SHA-256 digest and preserves the existing autoload setting. DNS is independent and is never started by this utility. The official Manager self-update remains the recommended method. Not physically validated; do not autoload.' HK-Manager-Updater.elf HK-Manager-Updater.elf.sha256

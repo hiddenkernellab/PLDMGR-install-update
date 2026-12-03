@@ -1,4 +1,4 @@
-/* HiddenKernel Actualizador Manager v0.3.2-dev.
+/* HiddenKernel Actualizador Manager v0.3.2-beta.
  * Official itsPLK release, asset digest, bounded downloads, preserved autoload.
  * Manual invocation only. DNS is configured independently.
  */
@@ -20,7 +20,8 @@
 #ifndef AUTOLOADER_DIR
 #define AUTOLOADER_DIR "/data/ps5_autoloader"
 #endif
-#define APP "Actualizador Manager 0.3.2-dev"
+#define UPDATER_VERSION "0.3.2-beta"
+#define APP "Actualizador Manager " UPDATER_VERSION
 #define RELEASE_API "https://api.github.com/repos/itsPLK/ps5-payload-manager/releases/latest"
 #define RELEASE_PREFIX "https://github.com/itsPLK/ps5-payload-manager/releases/download/"
 #define ELF AUTOLOADER_DIR "/pldmgr.elf"
@@ -91,7 +92,7 @@ static size_t receive(void *p,size_t s,size_t n,void *ctx) {
 static int download(const char *url,buffer *b) {
     CURL *c=curl_easy_init(); if(!c)return -1; char err[CURL_ERROR_SIZE]={0}; long http=0;
     struct curl_blob ca={(void *)hk_cacert_pem,hk_cacert_pem_len,CURL_BLOB_COPY};
-    curl_easy_setopt(c,CURLOPT_URL,url);curl_easy_setopt(c,CURLOPT_USERAGENT,"HiddenKernel-PLDMGR/0.3.2-dev");
+    curl_easy_setopt(c,CURLOPT_URL,url);curl_easy_setopt(c,CURLOPT_USERAGENT,"HiddenKernel-Manager-Updater/" UPDATER_VERSION);
     curl_easy_setopt(c,CURLOPT_FOLLOWLOCATION,1L);curl_easy_setopt(c,CURLOPT_MAXREDIRS,5L);
 #if LIBCURL_VERSION_NUM >= 0x075500
     curl_easy_setopt(c,CURLOPT_PROTOCOLS_STR,"https");curl_easy_setopt(c,CURLOPT_REDIR_PROTOCOLS_STR,"https");

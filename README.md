@@ -1,4 +1,4 @@
-# HiddenKernel Manager Updater — v0.3.1-beta (experimental)
+# HiddenKernel Manager Updater — v0.3.2-beta (experimental)
 
 ## Recommended update method
 
@@ -6,10 +6,10 @@ Use Payload Manager's own supported self-update mechanism from its official repo
 
 DNS management is independent of updating Payload Manager. No particular DNS service is required by the official update method; a working network connection and DNS resolution are required. HiddenKernel already lists nanoDNS separately. There is no need to have the updater launch nanoDNS automatically.
 
-## Existing experimental release
+## Experimental utility
 
-The published v0.3.1-beta is an unvalidated prerelease, not a recommended replacement for the official update method. Its original binary, tag and checksum remain unchanged. It has not been tested on a physical PS5. Do not autoload it.
+Version v0.3.2-beta is an auxiliary payload distributed under the honest ID `hkl-manager-updater`; it is not presented as Payload Manager's own self-update entry. It has not been tested on a physical PS5 and must not be autoloaded.
 
-The main development source (v0.3.2-dev) no longer launches nanoDNS or uses the local manager API to start DNS. Ordinary DNS resolution and HTTPS checks remain required. This source change is not a new published binary release, is not distributed in the HiddenKernel catalog, and has not been validated on a console. The existing immutable v0.3.1-beta release is unchanged.
+It no longer launches nanoDNS or uses the local Manager API to start DNS. Ordinary DNS resolution and HTTPS checks remain required. The nanoDNS catalog entry remains separate.
 
-The existing catalog entry is not automatically replaced by this prerelease. No attempt is made to bypass the client's reserved-name or self-update restrictions.
+The utility discovers the latest stable official Manager release at runtime, validates the release asset digest supplied by GitHub and preserves the existing autoload setting. Payload Manager only accepts its own self-update metadata from the official repository, so the official method above remains the supported route.
